@@ -1,0 +1,20 @@
+# Google OAuth2 secrets – never commit these
+credentials.json
+token.json
+
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+env/
