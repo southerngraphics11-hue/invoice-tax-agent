@@ -2,10 +2,17 @@ gmail:
   # Gmail search query to find invoice/receipt emails.
   # Adjust this to match the kinds of emails you receive.
   search_query: "subject:invoice OR subject:receipt OR subject:order confirmation"
-  # Maximum number of emails to process per run
-  max_results: 100
-  # Only process emails newer than this many days (0 = all emails)
-  days_back: 30
+  # Maximum number of emails to process per run.
+  # Increase for full-year backfills (e.g. 500).
+  max_results: 500
+  # --- Date filtering (choose ONE of the two approaches) ---
+  # Option A: relative window – only process emails from the last N days (0 = off)
+  days_back: 0
+  # Option B: absolute date range – process emails between two fixed dates.
+  #   Use YYYY/MM/DD format.  Leave empty ("") to apply no boundary on that end.
+  #   These override days_back when set.
+  date_after: "2025/01/01"
+  date_before: "2025/12/31"
 
 sheets:
   # The Google Sheets spreadsheet ID found in the sheet URL:

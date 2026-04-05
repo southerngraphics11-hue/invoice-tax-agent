@@ -82,8 +82,10 @@ Edit `config.yaml` to match your setup:
 ```yaml
 gmail:
   search_query: "subject:invoice OR subject:receipt OR subject:order confirmation"
-  max_results: 100
-  days_back: 30        # 0 = no date filter
+  max_results: 500
+  days_back: 0           # 0 = off when using date_after/date_before
+  date_after: "2025/01/01"   # process emails on or after this date
+  date_before: "2025/12/31"  # process emails on or before this date
 
 sheets:
   spreadsheet_id: "YOUR_SPREADSHEET_ID"
@@ -92,7 +94,13 @@ sheets:
 
 extraction:
   model: "gpt-4o"
+  max_chars: 8000
 ```
+
+**Date filtering priority:**
+1. `date_after` / `date_before` (absolute range) — used when either is set.
+2. `days_back` (relative window from today) — fallback when no absolute range is set.
+3. No date filter — when both are cleared and `days_back` is `0`.
 
 ### 5 — Add GitHub Actions secrets
 
@@ -109,8 +117,16 @@ and add the following secrets:
 ### 6 — Run the workflow
 
 - **Automatic**: the workflow runs every Monday at 08:00 UTC.
-- **Manual**: go to **Actions → Extract Invoices → Run workflow** and optionally
-  override the `days_back` input.
+- **Manual (date range)**: go to **Actions → Extract Invoices → Run workflow**
+  and fill in the `date_after` and `date_before` inputs to process a specific
+  period, e.g. `2025/01/01` – `2025/12/31` for a full-year tax backfill.
+- **Manual (rolling window)**: set `days_back` (e.g. `30`) and leave the date
+  fields blank to process the last N days.
+
+> **Tip — full-year tax backfill:** The `config.yaml` in this repo is already
+> pre-configured with `date_after: 2025/01/01` and `date_before: 2025/12/31`
+> and `max_results: 500`.  Just trigger the workflow manually (or run the
+> script locally) to pull every invoice email from all of 2025.
 
 ---
 
@@ -145,8 +161,11 @@ export GMAIL_SUBJECT="you@yourdomain.com"
 export OPENAI_API_KEY="sk-..."
 export SPREADSHEET_ID="your-spreadsheet-id"
 
-# Run the script
+# Run the script (uses date range from config.yaml by default)
 python scripts/extract_invoices.py
+
+# Override the date range at runtime for a specific period
+DATE_AFTER="2025/01/01" DATE_BEFORE="2025/12/31" python scripts/extract_invoices.py
 ```
 
 ---

@@ -119,6 +119,15 @@ def load_config() -> dict:
         except ValueError:
             pass
 
+    # Allow workflow inputs to override date range
+    env_after = os.environ.get("DATE_AFTER")
+    if env_after:
+        cfg["gmail"]["date_after"] = env_after
+
+    env_before = os.environ.get("DATE_BEFORE")
+    if env_before:
+        cfg["gmail"]["date_before"] = env_before
+
     return cfg
 
 
@@ -156,8 +165,25 @@ def build_sheets_service(credentials):
 # ---------------------------------------------------------------------------
 
 def build_gmail_query(cfg: dict) -> str:
-    """Build the Gmail search query, optionally restricting to recent emails."""
+    """Build the Gmail search query with optional date filtering.
+
+    Priority:
+      1. ``date_after`` / ``date_before`` in config (absolute date range).
+      2. ``days_back`` in config (relative window from now).
+      3. No date filter (return all matching emails).
+    """
     query = cfg["gmail"]["search_query"]
+    date_after = cfg["gmail"].get("date_after", "")
+    date_before = cfg["gmail"].get("date_before", "")
+
+    if date_after or date_before:
+        # Absolute date range takes priority over days_back
+        if date_after:
+            query = f"({query}) after:{date_after}"
+        if date_before:
+            query = f"({query}) before:{date_before}"
+        return query
+
     days_back = cfg["gmail"].get("days_back", 0)
     if days_back and days_back > 0:
         cutoff = datetime.now(timezone.utc) - timedelta(days=days_back)

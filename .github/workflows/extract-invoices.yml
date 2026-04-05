@@ -7,9 +7,17 @@ on:
   workflow_dispatch:
     inputs:
       days_back:
-        description: "Only process emails from the last N days (0 = all)"
+        description: "Only process emails from the last N days (0 = off; ignored when date_after/date_before are set)"
         required: false
-        default: "30"
+        default: "0"
+      date_after:
+        description: "Process emails on or after this date (YYYY/MM/DD). Overrides days_back."
+        required: false
+        default: ""
+      date_before:
+        description: "Process emails on or before this date (YYYY/MM/DD). Overrides days_back."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -41,4 +49,6 @@ jobs:
           SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
           # Pass the manual days_back input so it overrides config.yaml
           DAYS_BACK: ${{ github.event.inputs.days_back }}
+          DATE_AFTER: ${{ github.event.inputs.date_after }}
+          DATE_BEFORE: ${{ github.event.inputs.date_before }}
         run: python scripts/extract_invoices.py
