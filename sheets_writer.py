@@ -24,6 +24,7 @@ J  Gmail Message ID
 import logging
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from googleapiclient.discovery import build
@@ -250,7 +251,6 @@ class SheetsWriter:
 def _month_label(year_month: str) -> str:
     """Convert 'YYYY-MM' to a human-readable label like 'January 2025'."""
     try:
-        from datetime import datetime
         dt = datetime.strptime(year_month, "%Y-%m")
         return dt.strftime("%B %Y")
     except ValueError:

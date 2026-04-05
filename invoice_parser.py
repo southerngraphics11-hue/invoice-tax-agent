@@ -11,6 +11,7 @@ import logging
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
+from email.utils import parsedate_to_datetime
 
 import openai
 
@@ -108,7 +109,6 @@ def _regex_fallback(email: RawEmail) -> dict:
     else:
         # Try to parse RFC 2822 date header
         try:
-            from email.utils import parsedate_to_datetime
             date_str = parsedate_to_datetime(email.date).strftime("%Y-%m-%d")
         except Exception:
             pass
