@@ -1,0 +1,54 @@
+name: Extract Invoices
+
+on:
+  schedule:
+    # Runs every Monday at 08:00 UTC
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+    inputs:
+      days_back:
+        description: "Only process emails from the last N days (0 = off; ignored when date_after/date_before are set)"
+        required: false
+        default: "0"
+      date_after:
+        description: "Process emails on or after this date (YYYY/MM/DD). Overrides days_back."
+        required: false
+        default: ""
+      date_before:
+        description: "Process emails on or before this date (YYYY/MM/DD). Overrides days_back."
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    name: Extract & store invoice data
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run invoice extraction
+        env:
+          GMAIL_CREDENTIALS_JSON: ${{ secrets.GMAIL_CREDENTIALS_JSON }}
+          GMAIL_SUBJECT: ${{ secrets.GMAIL_SUBJECT }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+          # Pass the manual days_back input so it overrides config.yaml
+          DAYS_BACK: ${{ github.event.inputs.days_back }}
+          DATE_AFTER: ${{ github.event.inputs.date_after }}
+          DATE_BEFORE: ${{ github.event.inputs.date_before }}
+        run: python scripts/extract_invoices.py
